@@ -25,6 +25,9 @@ class MainActivity : ComponentActivity(), IUnityAdsInitializationListener {
     private val testMode = true // خليه true للتجربة، وبعد ما تتأكد إنه شغال وتنشر التطبيق غيره لـ false
     private val adUnitId = "Rewarded_"
 
+    // متغير مؤقت عشان الإعلان يفتح لوحده أول ما التطبيق يفتح مرة واحدة للتجربة
+    private var autoShowForTest = true
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -39,6 +42,9 @@ class MainActivity : ComponentActivity(), IUnityAdsInitializationListener {
     }
 
     override fun onInitializationComplete() {
+        runOnUiThread {
+            Toast.makeText(this, "تم تهيئة Unity Ads بنجاح!", Toast.LENGTH_SHORT).show()
+        }
         loadRewardedAd()
     }
 
@@ -51,7 +57,13 @@ class MainActivity : ComponentActivity(), IUnityAdsInitializationListener {
     private fun loadRewardedAd() {
         UnityAds.load(adUnitId, object : IUnityAdsLoadListener {
             override fun onUnityAdsAdLoaded(placementId: String?) {
-                // الإعلان اتحمل وجاهز للعرض
+                runOnUiThread {
+                    Toast.makeText(this@MainActivity, "الإعلان اتحمل وجاهز!", Toast.LENGTH_SHORT).show()
+                    if (autoShowForTest) {
+                        autoShowForTest = false
+                        showRewardedAd()
+                    }
+                }
             }
 
             override fun onUnityAdsFailedToLoad(
