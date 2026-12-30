@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity(), IUnityAdsInitializationListener {
 
         setContent {
             WebViewScreen(
-                url = "https://your-website-url.com",
+                url = "http://givvystyle.gamer.free/",
                 onShowAd = { showRewardedAd() }
             )
         }
