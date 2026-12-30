@@ -22,7 +22,7 @@ import com.unity3d.ads.UnityAdsShowOptions
 class MainActivity : ComponentActivity(), IUnityAdsInitializationListener {
 
     private val unityGameID = "6261625"
-    private val testMode = true // خليه true للتجربة، وبعد ما تتأكد إنه شغال وتنشر التطبيق غيره لـ false
+    private val testMode = false // خليه true للتجربة، وبعد ما تتأكد إنه شغال وتنشر التطبيق غيره لـ false
     private val adUnitId = "Rewarded_"
 
     // متغير مؤقت عشان الإعلان يفتح لوحده أول ما التطبيق يفتح مرة واحدة للتجربة
