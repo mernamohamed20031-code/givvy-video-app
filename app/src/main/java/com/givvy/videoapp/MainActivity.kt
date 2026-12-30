@@ -1,4 +1,5 @@
-package com.example.givvystyle
+
+package com.givvy.videoapp
 
 import android.annotation.SuppressLint
 import android.os.Bundle
