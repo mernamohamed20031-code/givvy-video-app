@@ -22,8 +22,8 @@ import com.unity3d.ads.UnityAdsShowOptions
 class MainActivity : ComponentActivity(), IUnityAdsInitializationListener {
 
     private val unityGameID = "6261625"
-    private val testMode = false
-    private val adUnitId = "Rewarded_Android"
+    private val testMode = true // خليه true للتجربة، وبعد ما تتأكد إنه شغال وتنشر التطبيق غيره لـ false
+    private val adUnitId = "Rewarded_"
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity(), IUnityAdsInitializationListener {
 
         setContent {
             WebViewScreen(
-                url = "http://givvystyle.gamer.free/",
+                url = "https://givvystyle.gamer.free",
                 onShowAd = { showRewardedAd() }
             )
         }
@@ -43,30 +43,56 @@ class MainActivity : ComponentActivity(), IUnityAdsInitializationListener {
     }
 
     override fun onInitializationFailed(error: UnityAds.UnityAdsInitializationError?, message: String?) {
-        Toast.makeText(this, "Ads Init Failed: $message", Toast.LENGTH_SHORT).show()
+        runOnUiThread {
+            Toast.makeText(this, "Ads Init Failed: $message", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun loadRewardedAd() {
         UnityAds.load(adUnitId, object : IUnityAdsLoadListener {
-            override fun onUnityAdsAdLoaded(placementId: String?) {}
-            override fun onUnityAdsFailedToLoad(placementId: String?, error: UnityAds.UnityAdsLoadError?, message: String?) {}
+            override fun onUnityAdsAdLoaded(placementId: String?) {
+                // الإعلان اتحمل وجاهز للعرض
+            }
+
+            override fun onUnityAdsFailedToLoad(
+                placementId: String?,
+                error: UnityAds.UnityAdsLoadError?,
+                message: String?
+            ) {
+                runOnUiThread {
+                    Toast.makeText(this@MainActivity, "فشل تحميل الإعلان: $message", Toast.LENGTH_LONG).show()
+                }
+            }
         })
     }
 
     private fun showRewardedAd() {
-        UnityAds.show(this, adUnitId, UnityAdsShowOptions(), object : IUnityAdsShowListener {
-            override fun onUnityAdsShowFailure(placementId: String?, error: UnityAds.UnityAdsShowError?, message: String?) {
-                loadRewardedAd()
-            }
-            override fun onUnityAdsShowStart(placementId: String?) {}
-            override fun onUnityAdsShowClick(placementId: String?) {}
-            override fun onUnityAdsShowComplete(placementId: String?, state: UnityAds.UnityAdsShowCompletionState?) {
-                if (state == UnityAds.UnityAdsShowCompletionState.COMPLETED) {
-                    Toast.makeText(this@MainActivity, "تم احتساب المكافأة!", Toast.LENGTH_SHORT).show()
+        runOnUiThread {
+            UnityAds.show(this, adUnitId, UnityAdsShowOptions(), object : IUnityAdsShowListener {
+                override fun onUnityAdsShowFailure(
+                    placementId: String?,
+                    error: UnityAds.UnityAdsShowError?,
+                    message: String?
+                ) {
+                    Toast.makeText(this@MainActivity, "فشل العرض: $message", Toast.LENGTH_LONG).show()
+                    loadRewardedAd()
                 }
-                loadRewardedAd()
-            }
-        })
+
+                override fun onUnityAdsShowStart(placementId: String?) {}
+
+                override fun onUnityAdsShowClick(placementId: String?) {}
+
+                override fun onUnityAdsShowComplete(
+                    placementId: String?,
+                    state: UnityAds.UnityAdsShowCompletionState?
+                ) {
+                    if (state == UnityAds.UnityAdsShowCompletionState.COMPLETED) {
+                        Toast.makeText(this@MainActivity, "تم احتساب المكافأة!", Toast.LENGTH_SHORT).show()
+                    }
+                    loadRewardedAd()
+                }
+            })
+        }
     }
 }
 
